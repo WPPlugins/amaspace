@@ -4,7 +4,7 @@ Tags: 3d configurator, product customizer, ecommerce, woocommerce, ar viewer
 Requires at least: 5.8
 Tested up to: 6.5
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,3 +83,6 @@ Yes. You can start with a free trial and test the full plugin integration before
 
 = 1.0.0 =
 First stable release of the Amaspace plugin. Compatible with WordPress 5.8+ and WooCommerce.
+
+= 1.0.1 =
+Update links.

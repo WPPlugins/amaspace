@@ -1,0 +1,58 @@
+/**
+ * AMA Customizer Admin Styles
+ */
+
+.amaspace-customizer-admin-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.amaspace-customizer-admin-main {
+    flex: 2;
+    min-width: 500px;
+}
+
+.amaspace-customizer-admin-sidebar {
+    flex: 1;
+    min-width: 250px;
+}
+
+.amaspace-customizer-admin-card {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.amaspace-customizer-admin-card h2,
+.amaspace-customizer-admin-card h3 {
+    margin-top: 0;
+    padding-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+/* Form styles */
+.amaspace-customizer-admin-card form {
+    max-width: 100%;
+}
+
+.amaspace-customizer-admin-card .form-table th {
+    width: 200px;
+}
+
+@media screen and (max-width: 782px) {
+    .amaspace-customizer-admin-container {
+        flex-direction: column;
+    }
+
+    .amaspace-customizer-admin-main,
+    .amaspace-customizer-admin-sidebar {
+        min-width: 100%;
+    }
+}

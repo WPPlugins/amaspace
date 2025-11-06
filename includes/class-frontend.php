@@ -98,7 +98,7 @@ class Amaspace_Customizer_Frontend
         if ($show === '1') {
             $template = AMASPACE_CUSTOMIZER_PATH . 'templates/template-ama-iframe.php';
             if (file_exists($template)) {
-                $iframe_url  = "https://app.amaspace.co/iframe/" . $ama_key . "?productID=2895&selectedProductID=parent_2895";
+                $iframe_url  = "https://app.amaspace.co/iframe/" . $ama_key . "?productID=default&selectedProductID=default";
                 include $template;
             }
         }
@@ -122,7 +122,7 @@ class Amaspace_Customizer_Frontend
         }
 
         ob_start();
-        $iframe_url  = "https://app.amaspace.co/iframe/" . $ama_key . "?productID=2895&selectedProductID=parent_2895";
+        $iframe_url  = "https://app.amaspace.co/iframe/" . $ama_key . "?productID=" . $product_id . "&selectedProductID=" . $product_id;
         include AMASPACE_CUSTOMIZER_PATH . 'templates/template-ama-iframe.php';
         return ob_get_clean();
     }

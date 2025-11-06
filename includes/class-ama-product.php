@@ -13,6 +13,68 @@ class AmaspaceProduct
     {
         require_once 'class-ama-api.php';
         $this->ama_api = new AmaspaceApi();
+
+        $this->init_hooks();
+    }
+
+    /**
+     * Initialize AmaspaceProduct hooks
+     */
+    private function init_hooks()
+    {
+        add_action('init', array($this, 'amaspace_create_category'));
+        add_action('pre_get_posts', array($this, 'amaspace_exclude_hidden_category_products_from_query'));
+    }
+
+    /**
+     * Creates Amaspace product category if it doesn't exist
+     */
+    public function amaspace_create_category()
+    {
+        $category_name = 'Amaspace product category';
+        $category_slug = 'amaspace_product_category';
+
+        if (!term_exists($category_slug, 'product_cat')) {
+            wp_insert_term(
+                $category_name,
+                'product_cat',
+                array(
+                    'slug' => $category_slug,
+                )
+            );
+        }
+    }
+
+    /**
+     * Exclude Amaspace category products from main shop queries
+     */
+    public function amaspace_exclude_hidden_category_products_from_query($query)
+    {
+        if (is_admin() || !$query->is_main_query()) {
+            return;
+        }
+
+        if (is_shop() || is_product_category() || is_product_tag() || is_product_taxonomy()) {
+            $tax_query = (array) $query->get('tax_query');
+
+            $tax_query[] = array(
+                'taxonomy' => 'product_cat',
+                'field'    => 'slug',
+                'terms'    => array('amaspace_product_category'),
+                'operator' => 'NOT IN',
+            );
+
+            $query->set('tax_query', $tax_query);
+        }
+    }
+
+    /**
+     * Get Amaspace category ID
+     */
+    private function amaspace_get_category_id()
+    {
+        $category = get_term_by('slug', 'amaspace_product_category', 'product_cat');
+        return $category ? $category->term_id : 0;
     }
 
     /**
@@ -45,8 +107,7 @@ class AmaspaceProduct
             return $precompose['product_id'];
         } elseif (!empty($precompose['precompose_product_id'])) {
             $precompose_id = $precompose['precompose_product_id'];
-            $image_url = $precompose['image_url'];
-            $configurator_parent_product_id = 18;
+            $configurator_parent_product_id = $precompose['configurator_parent_product_id'] ?? null;
         } else {
             return false;
         }
@@ -57,7 +118,7 @@ class AmaspaceProduct
                 'regular_price' => $data['price'],
             );
             $product_id = $this->amaspace_create_product_variation($configurator_parent_product_id, $variation_data);
-            $this->ama_api->amaspace_create_integration_product($product_id, $precompose_id);
+            $this->ama_api->amaspace_create_integration_product($product_id, $precompose_id, $token);
 
             return $product_id;
         }
@@ -69,32 +130,53 @@ class AmaspaceProduct
         $product->set_description($data['description']);
         $product->set_regular_price($data['price']);
 
+        $product->set_category_ids(array($this->amaspace_get_category_id()));
+
         // Save the product to get an ID
         $product_id = $product->save();
 
         // Handle image if provided
         if (!empty($data['image'])) {
-            $upload = wp_upload_bits('product-' . $product_id . '.jpg', null, base64_decode($data['image']));
-            if (!$upload['error']) {
-                $attachment_id = wp_insert_attachment(
-                    array(
-                        'post_title' => $data['name'],
-                        'post_mime_type' => 'image/jpeg',
-                        'post_status' => 'inherit'
-                    ),
-                    $upload['file'],
-                    $product_id
-                );
+            $image_data = $data['image'];
+            if (strpos($image_data, 'data:image') !== false) {
+                $image_data = explode(',', $image_data)[1];
+            }
 
-                if ($attachment_id) {
-                    require_once(ABSPATH . 'wp-admin/includes/image.php');
-                    wp_update_attachment_metadata(
-                        $attachment_id,
-                        wp_generate_attachment_metadata($attachment_id, $upload['file'])
+            $decoded_image = base64_decode($image_data);
+
+            if ($decoded_image !== false) {
+                $upload = wp_upload_bits('product-' . $product_id . '.jpg', null, $decoded_image);
+
+                if (!$upload['error']) {
+                    $attachment_id = wp_insert_attachment(
+                        array(
+                            'post_title' => sanitize_text_field($data['name']),
+                            'post_content' => '',
+                            'post_excerpt' => '',
+                            'post_mime_type' => 'image/jpeg',
+                            'post_status' => 'inherit'
+                        ),
+                        $upload['file'],
+                        $product_id
                     );
-                    $product->set_image_id($attachment_id);
-                    $product->save();
+
+                    if ($attachment_id && !is_wp_error($attachment_id)) {
+                        require_once(ABSPATH . 'wp-admin/includes/image.php');
+                        $attach_data = wp_generate_attachment_metadata($attachment_id, $upload['file']);
+                        wp_update_attachment_metadata($attachment_id, $attach_data);
+
+                        $product->set_image_id($attachment_id);
+                        $product->save();
+
+                        update_post_meta($product_id, '_thumbnail_id', $attachment_id);
+                    } else {
+                        error_log('Failed to create attachment for product ' . $product_id);
+                    }
+                } else {
+                    error_log('wp_upload_bits error: ' . $upload['error']);
                 }
+            } else {
+                error_log('Failed to decode base64 image for product ' . $product_id);
             }
         }
 
@@ -113,6 +195,8 @@ class AmaspaceProduct
         if ($precompose_id) {
             update_post_meta($product_id, '_ama_precompose_id', $precompose_id);
         }
+
+        $this->ama_api->amaspace_create_integration_product($product_id, $precompose_id, $token);
 
         return $product_id;
     }
@@ -147,25 +231,35 @@ class AmaspaceProduct
 
         // Handle new image if provided
         if (!empty($data['image'])) {
-            $upload = wp_upload_bits('product-' . $data['product_id'] . '.jpg', null, base64_decode($data['image']));
-            if (!$upload['error']) {
-                $attachment_id = wp_insert_attachment(
-                    array(
-                        'post_title' => $data['name'],
-                        'post_mime_type' => 'image/jpeg',
-                        'post_status' => 'inherit'
-                    ),
-                    $upload['file'],
-                    $data['product_id']
-                );
+            $image_data = $data['image'];
+            if (strpos($image_data, 'data:image') !== false) {
+                $image_data = explode(',', $image_data)[1];
+            }
 
-                if ($attachment_id) {
-                    require_once(ABSPATH . 'wp-admin/includes/image.php');
-                    wp_update_attachment_metadata(
-                        $attachment_id,
-                        wp_generate_attachment_metadata($attachment_id, $upload['file'])
+            $decoded_image = base64_decode($image_data);
+
+            if ($decoded_image !== false) {
+                $upload = wp_upload_bits('product-' . $data['product_id'] . '.jpg', null, $decoded_image);
+
+                if (!$upload['error']) {
+                    $attachment_id = wp_insert_attachment(
+                        array(
+                            'post_title' => $data['name'],
+                            'post_mime_type' => 'image/jpeg',
+                            'post_status' => 'inherit'
+                        ),
+                        $upload['file'],
+                        $data['product_id']
                     );
-                    $product->set_image_id($attachment_id);
+
+                    if ($attachment_id && !is_wp_error($attachment_id)) {
+                        require_once(ABSPATH . 'wp-admin/includes/image.php');
+                        wp_update_attachment_metadata(
+                            $attachment_id,
+                            wp_generate_attachment_metadata($attachment_id, $upload['file'])
+                        );
+                        $product->set_image_id($attachment_id);
+                    }
                 }
             }
         }

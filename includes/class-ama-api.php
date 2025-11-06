@@ -51,7 +51,7 @@ class AmaspaceApi
     public function amaspace_create_precompose($data)
     {
         // URL will be set later
-        $url = 'https://integration.amaspace.co/precompose/create-precompose';
+        $url = 'https://int.amaspace.co/precompose/create-precompose';
 
         $response = wp_remote_post($url, array(
             'body' => json_encode($data),
@@ -79,7 +79,7 @@ class AmaspaceApi
     public function amaspace_check_precompose($data)
     {
         // URL will be set later
-        $url = 'https://integration.amaspace.co/precompose/create-precompose';
+        $url = 'https://int.amaspace.co/precompose/create-precompose';
 
         $response = wp_remote_post($url, array(
             'body' => $data,
@@ -95,17 +95,18 @@ class AmaspaceApi
         return intval(wp_remote_retrieve_body($response));
     }
 
-    public function amaspace_create_integration_product($product_id, $precompose_id)
+    public function amaspace_create_integration_product($product_id, $precompose_id, $token)
     {
         // URL will be set later
-        $url = 'https://integration.amaspace.co/precompose/create-integration';
+        $url = 'https://int.amaspace.co/precompose/create-integration';
         $data = array(
             'product_id' => $product_id,
-            'precompose_id' => $precompose_id
+            'precompose_id' => $precompose_id,
+            'token' => $token
         );
 
         $response = wp_remote_post($url, array(
-            'body' => $data,
+            'body' => json_encode($data),
             'headers' => array(
                 'Content-Type' => 'application/json'
             )

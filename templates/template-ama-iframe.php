@@ -5,7 +5,7 @@ wp_register_script(
     'template-ama-iframe',
     plugins_url('../assets/js/template_script.js', __FILE__),
     array(),
-    '1.0.0',
+    '1.0.3',
     true
 );
 
