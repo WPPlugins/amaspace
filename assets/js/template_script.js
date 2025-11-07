@@ -4,6 +4,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   var productId =
     (window.AMA_CUSTOMIZER && window.AMA_CUSTOMIZER.productId) || null;
+  var currency =
+    (window.AMA_CUSTOMIZER && window.AMA_CUSTOMIZER.currency) || null;
   var siteUrl =
     (window.AMA_CUSTOMIZER && window.AMA_CUSTOMIZER.siteUrl) || null;
   var ajaxUrl =
@@ -17,6 +19,7 @@ document.addEventListener("DOMContentLoaded", function () {
       iframe.contentWindow.postMessage(
         {
           site_url: siteUrl,
+          currency: currency,
           wp_product_id: productId,
         },
         iframe.src

@@ -1,88 +1,62 @@
 === Amaspace ===
 Contributors: amaspace
-Tags: 3d configurator, product customizer, ecommerce, woocommerce, ar viewer
-Requires at least: 5.8
-Tested up to: 6.5
-Requires PHP: 7.4
-Stable tag: 1.0.1
+Tags: customizer, integration, api, product, amaspace
+Requires at least: 5.0
+Tested up to: 6.8
+Requires PHP: 7.2
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Amaspace is a no-code 3D product configurator that helps you display, customize, and sell customizable products directly on your WordPress site — with AR and Try-On support.
+A customizable product builder for WooCommerce with Amaspace platform integration.
+
 
 == Description ==
+Amaspace is a powerful WordPress plugin that integrates your site with the Amaspace platform, providing seamless API connectivity, product integration, and precompose features for workflow automation.
 
-🌐 Live demo store: [https://wordpress.amaspace.co/](https://wordpress.amaspace.co/)
+Additionally, this plugin extends WooCommerce by adding a customizable product builder (customizer) that can be embedded on product pages or any other page. This allows your customers to create unique, personalized products in real-time, customize options such as colors, text, images, and other attributes, and then add their custom creations directly to the cart for purchase.
 
-Amaspace makes it easy to embed interactive 3D product configurators in your WooCommerce or WordPress website — without writing a single line of code.
-
-With this plugin, users can:
-- Customize product colors, textures, materials, and price-based options
-- View the product live in 3D, with real-time interaction
-- Preview the product in **Augmented Reality (AR)** or Try-On mode
-- Add the configured product directly to the WooCommerce cart
-- Let the plugin automatically calculate prices and product variants
-- See the complete order in the WordPress admin after checkout
-- Reuse the same configurator across multiple sites (multi-store ready)
-
-**Who it’s for:**
-- Manufacturers offering product customization
-- Print-on-demand businesses using services
-- Online retailers selling modular or personalized products
-- Agencies managing multiple eCommerce stores
-
-Amaspace is managed through your [Amaspace dashboard](https://amaspace.co/), where you set up your configurators and rules. The plugin handles the frontend experience and WooCommerce integration.
-
-== Features ==
-
-- 🧩 No-code 3D configurator embedded via shortcode or Gutenberg block
-- 🎨 Customizable options: color, texture, price, rules, annotations
-- 📱 Mobile support with AR and Try-On viewing
-- 🛒 Seamless WooCommerce integration with price calculation and checkout
-- 🔁 Multi-store support (use the same configurator across many domains)
+Ideal for businesses selling customizable items like apparel, mugs, phone cases, personalized gifts, and more, Amaspace empowers your customers to design and order products tailored specifically to their needs, enhancing user experience and boosting sales.
 
 == Installation ==
-
-1. Install the plugin via the WordPress Plugins screen or upload it manually.
-2. Activate the plugin.
-3. Go to **Amaspace → Settings** in your admin dashboard.
-4. Enter your API Key from the [Amaspace dashboard](https://amaspace.co/).
-5. Use `[amaspace id="your-configurator-id"]` in any page or post, or use the Amaspace Gutenberg block.
+1. Upload the `ama_customizer` folder to the `/wp-content/plugins/` directory.
+2. Activate the plugin through the 'Plugins' menu in WordPress.
+3. Configure the plugin settings as needed.
 
 == Frequently Asked Questions ==
+= How do I connect to the AMA platform? =
+Go to the plugin settings page and enter your API credentials to connect.
 
-= Do I need an Amaspace account? =  
-Yes. You’ll need an account to create and manage your 3D configurators. A free trial is available.
-
-= Can I use the same configurator across multiple stores and platforms (e.g., WordPress and Shopify)? =  
-Yes. Amaspace is platform-independent — you can embed the same configurator on different websites, including WordPress, Shopify, or any CMS that supports HTML/JavaScript.
-
-= Does Amaspace work with page builders like Elementor? =  
-Yes. You can insert the configurator into any page using shortcodes, including inside Elementor widgets or other popular page builders.
-
-= Can I see what configuration the customer selected? =  
-Yes. All customer choices are saved with the WooCommerce order and displayed in the WordPress admin.
-
-= Is it possible to test without a subscription? =  
-Yes. You can start with a free trial and test the full plugin integration before upgrading your plan.
-
-== Screenshots ==
-
-1. "Configurator View" — customer-facing interface with fabric, size, and color selections for a sofa
-2. "AR Preview" — user previews a product in their space using mobile AR
-3. "Configurator Editor UI" — shows clean admin interface with options for logic, layout, and materials
-4. "Interactive Annotations" — hovering over a product element reveals more detail
-5. "Integrate in 3 Easy Steps" — shows the setup flow: install plugin, connect account, go live — and illustrates how Amaspace supports integration with multiple platforms (e.g. WooCommerce, Shopify)
+= Where can I get support? =
+For support, please contact the plugin author or visit the plugin's documentation.
 
 == Changelog ==
-
 = 1.0.0 =
-* Initial release with WooCommerce integration, AR support, and multi-store embedding.
+* Initial release.
 
 == Upgrade Notice ==
-
 = 1.0.0 =
-First stable release of the Amaspace plugin. Compatible with WordPress 5.8+ and WooCommerce.
+First release of AMA Customizer.
 
-= 1.0.1 =
-Update links.
+
+== External Services ==
+
+This plugin connects to external services provided by the Amaspace platform to enable product precomposition, integration, and live customization.
+
+**Service: Amaspace API**  
+- **Endpoints Used**:
+  - `https://int.amaspace.co/precompose/create-precompose`
+    - Sends: product name, description, price, image (base64), Amaspace product ID, configuration date, and access token.
+    - Purpose: Checks if a product with the same configuration already exists in Amaspace. If yes, returns existing ID. If not, creates a new product and returns its ID.
+  - `https://int.amaspace.co/precompose/create-integration`
+    - Sends: WordPress product ID and Amaspace precompose ID.
+    - Purpose: Creates a link between your WooCommerce product and the Amaspace product, so repeated configurations reuse the same precomposed data.
+- Terms of Use: https://amaspace.co/terms  
+- Privacy Policy: https://amaspace.co/privacy
+
+**Service: Amaspace Customizer Frontend (hosted on Vercel)**  
+- **URL Used**:
+  - `https://app.amaspace.co/iframe/{product_id}`
+  - `https://app.amaspace.co/iframe/" . $ama_key . "?productID=2895&selectedProductID=parent_2895`
+    - Sends: Amaspace product ID as a parameter.
+    - Purpose: Loads the visual customizer interface inside an iframe for end-users to interact with and customize the product in real-time.

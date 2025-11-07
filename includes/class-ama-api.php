@@ -112,4 +112,16 @@ class AmaspaceApi
             )
         ));
     }
+
+    public function amaspace_add_order($data)
+    {
+        $url = 'https://int.amaspace.co/precompose/create-order';
+
+        $response = wp_remote_post($url, array(
+            'body' => json_encode($data),
+            'headers' => array(
+                'Content-Type' => 'application/json'
+            )
+        ));
+    }
 }

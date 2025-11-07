@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Amaspace
  * Description: Custom WordPress plugin for AMA project
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: Amaspace Team
  * Author URI: https://amaspace.co
  * Text Domain: amaspace
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('AMASPACE_CUSTOMIZER_VERSION', '1.0.1');
+define('AMASPACE_CUSTOMIZER_VERSION', '1.0.2');
 define('AMASPACE_CUSTOMIZER_FILE', __FILE__);
 define('AMASPACE_CUSTOMIZER_PATH', plugin_dir_path(__FILE__));
 define('AMASPACE_CUSTOMIZER_URL', plugin_dir_url(__FILE__));

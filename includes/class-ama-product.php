@@ -24,6 +24,7 @@ class AmaspaceProduct
     {
         add_action('init', array($this, 'amaspace_create_category'));
         add_action('pre_get_posts', array($this, 'amaspace_exclude_hidden_category_products_from_query'));
+        add_action('woocommerce_new_order', array($this, 'handle_new_order'), 10, 1);
     }
 
     /**
@@ -77,6 +78,27 @@ class AmaspaceProduct
         return $category ? $category->term_id : 0;
     }
 
+    public function amaspace_get_product_by_slug($slug)
+    {
+        $args = array(
+            'name'        => $slug,
+            'post_type'   => 'product',
+            'post_status' => 'publish',
+            'numberposts' => 1
+        );
+
+        $products = get_posts($args);
+
+        if (!empty($products)) {
+            return [
+                'product_id' => $products[0]->ID,
+                'wp_config'   => get_post_meta($products[0]->ID, '_ama_precompose_config', true),
+            ];
+        }
+
+        return null;
+    }
+
     /**
      * Creates a new WooCommerce product
      *
@@ -86,6 +108,7 @@ class AmaspaceProduct
     public function amaspace_create_product($data)
     {
         $token = get_option('amaspace_key_customizer');
+        $current_time = date('Y-m-d H:i:s');
         $precompose_data = [
             'title' => $data['name'],
             'description' => $data['description'],
@@ -99,6 +122,7 @@ class AmaspaceProduct
         $precompose_id = null;
         $image_url = null;
         $configurator_parent_product_id = null;
+        $md5 = md5($data['name'] . $data['ama_product_id'] . $current_time);
 
         if (!$precompose) {
             return false;
@@ -127,6 +151,7 @@ class AmaspaceProduct
 
         // Set basic product data
         $product->set_name($data['name']);
+        $product->set_slug($md5);
         $product->set_description($data['description']);
         $product->set_regular_price($data['price']);
 
@@ -359,6 +384,59 @@ class AmaspaceProduct
         $variation->save();
 
         return $variation_id;
+    }
+
+    /**
+     * Handle new WooCommerce order
+     * 
+     * @param int $order_id The order ID
+     */
+    public function handle_new_order($order_id)
+    {
+        $order = wc_get_order($order_id);
+        if (!$order) {
+            return;
+        }
+
+        $products_with_precompose = array();
+        $order_item = array();
+
+        // Loop through order items
+        foreach ($order->get_items() as $item) {
+            $product_id = $item->get_product_id();
+
+            // Check if product has precompose config
+            $precompose_config = get_post_meta($product_id, '_ama_precompose_config', true);
+            $precompose_id = get_post_meta($product_id, '_ama_precompose_id', true);
+
+            if (!empty($precompose_config) && !empty($precompose_id)) {
+                $products_with_precompose[] = $product_id;
+
+                $order_item = array(
+                    'precompose_id' => $precompose_id,
+                    'quantity' => $item->get_quantity(),
+                    'price' => $item->get_total()
+                );
+            }
+        }
+
+        if (!empty($order_item)) {
+
+            // Prepare order data for API
+            $order_data = array(
+                'order_id' => $order_id,
+                'token' => get_option('amaspace_key_customizer'),
+                'email' => $order->get_billing_email(),
+                'first_name' => $order->get_billing_first_name(),
+                'last_name' => $order->get_billing_last_name(),
+                'total_amount' => $order->get_total(),
+                'precompose_id' => $order_item['precompose_id'],
+                'quantity' => $order_item['quantity'],
+                'price' => $order_item['price']
+            );
+
+            $this->ama_api->amaspace_add_order($order_data);
+        }
     }
 }
 

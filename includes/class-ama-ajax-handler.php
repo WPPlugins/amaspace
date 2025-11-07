@@ -36,6 +36,11 @@ class Amaspace_Ajax_Handler
             'callback' => array($this, 'rest_update_product'),
             'permission_callback' => false,
         ));
+        register_rest_route('ama/v1', '/get_product', array(
+            'methods' => 'POST',
+            'callback' => array($this, 'rest_get_product'),
+            'permission_callback' => false,
+        ));
     }
 
     /**
@@ -91,6 +96,29 @@ class Amaspace_Ajax_Handler
         }
     }
 
+    public function rest_get_product($request)
+    {
+        $slug = isset($request['slug']) ? sanitize_text_field($request['slug']) : '';
+        if (empty($slug)) {
+            return new WP_REST_Response([
+                'success' => false,
+                'message' => 'Slug is required'
+            ], 400);
+        }
+        $product_data = $this->product_handler->amaspace_get_product_by_slug($slug);
+        if ($product_data) {
+            return new WP_REST_Response([
+                'success' => true,
+                'product' => $product_data,
+            ], 200);
+        } else {
+            return new WP_REST_Response([
+                'success' => false,
+                'message' => 'Product not found'
+            ], 404);
+        }
+    }
+
     /**
      * REST API: Update product
      */
@@ -127,7 +155,7 @@ class Amaspace_Ajax_Handler
     private function sanitize_product_data($post_data)
     {
         return array(
-            'product_id' => isset($post_data['product_id']) ? intval($post_data['product_id']) : null,
+            'product_id' => isset($post_data['product_id']) ? $post_data['product_id'] : null,
             'name' => isset($post_data['name']) ? sanitize_text_field($post_data['name']) : '',
             'description' => isset($post_data['description']) ? wp_kses_post($post_data['description']) : '',
             'price' => isset($post_data['price']) ? floatval($post_data['price']) : 0,
