@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Amaspace
  * Description: Custom WordPress plugin for AMA project
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: Amaspace Team
  * Author URI: https://amaspace.co
  * Text Domain: amaspace

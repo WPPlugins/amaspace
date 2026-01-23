@@ -47,13 +47,36 @@
     color: #fff;
 }
 
+html {
+    margin: 0 !important;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+}
+
+header {
+    height: 212px;
+}
+
+footer {
+    display: none;
+}
+
 #ama_customizer {
     width: 100%;
-    height: calc(100% - 212px);
+    height: calc(100dvh - 86px);
     display: flex;
     justify-content: center;
     align-items: center;
 }
+
 #customizer_iframe {
     width: 100%;
     height: 100%;
@@ -64,8 +87,9 @@
     header {
         height: 110px;
     }
+
     #ama_customizer {
-        height: calc(100% - 110px);
+        height: calc(100dvh - 110px);
     }
 }
 
@@ -73,22 +97,18 @@
     header {
         height: 87px;
     }
+
     #ama_customizer {
-        height: calc(100% - 87px);
+        height: calc(100dvh - 87px);
     }
 }
+
 @media screen and (max-width: 1023px) {
     header {
         height: 85px;
     }
+
     #ama_customizer {
-        height: calc(100% - 85px);
+        height: calc(100dvh - 85px);
     }
 }
-
-/* Responsive adjustments */
-@media screen and (max-width: 768px) {
-    .ama-customizer-product-info {
-        padding: 10px;
-    }
-} 

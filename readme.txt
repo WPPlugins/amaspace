@@ -4,7 +4,7 @@ Tags: customizer, integration, api, product, amaspace
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 7.2
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,10 +45,10 @@ This plugin connects to external services provided by the Amaspace platform to e
 
 **Service: Amaspace API**  
 - **Endpoints Used**:
-  - `https://int.amaspace.co/precompose/create-precompose`
+  - `https://integration.amaspace.co/precompose/create-precompose`
     - Sends: product name, description, price, image (base64), Amaspace product ID, configuration date, and access token.
     - Purpose: Checks if a product with the same configuration already exists in Amaspace. If yes, returns existing ID. If not, creates a new product and returns its ID.
-  - `https://int.amaspace.co/precompose/create-integration`
+  - `https://integration.amaspace.co/precompose/create-integration`
     - Sends: WordPress product ID and Amaspace precompose ID.
     - Purpose: Creates a link between your WooCommerce product and the Amaspace product, so repeated configurations reuse the same precomposed data.
 - Terms of Use: https://amaspace.co/terms  

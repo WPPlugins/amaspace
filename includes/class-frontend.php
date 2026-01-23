@@ -33,6 +33,10 @@ class Amaspace_Customizer_Frontend
      */
     public function enqueue_scripts()
     {
+        if (!$this->should_load_template_assets()) {
+            return;
+        }
+
         // CSS
         wp_enqueue_style(
             'amaspace-customizer',
@@ -115,16 +119,57 @@ class Amaspace_Customizer_Frontend
         ], $atts, 'amaspace_customizer_iframe');
 
         $product_id = intval($atts['product_id']);
+
+        if (!$product_id && $_GET['product_id']) {
+            $product_id = intval($_GET['product_id']);
+        }
         if (!$product_id) return '';
+
         $ama_key = get_option('amaspace_key_customizer', null);
+
         if (!$ama_key) {
             return;
         }
 
         ob_start();
         $iframe_url  = "https://app.amaspace.co/iframe/" . $ama_key . "?productID=" . $product_id . "&selectedProductID=" . $product_id;
+        $js_file = plugins_url('../assets/js/template_script.js', __FILE__);
+        $params_ama = [
+            'productId' => $product_id,
+            'currency'  => get_woocommerce_currency(),
+            'siteUrl'   => get_site_url(),
+            'ajaxUrl'   => admin_url('admin-ajax.php'),
+        ];
         include AMASPACE_CUSTOMIZER_PATH . 'templates/template-ama-iframe.php';
         return ob_get_clean();
+    }
+
+    /**
+     * Check if template assets should be loaded on current page
+     *
+     * @return bool
+     */
+    private function should_load_template_assets()
+    {
+        global $post;
+
+        $ama_key = get_option('amaspace_key_customizer', null);
+        if (!$ama_key) {
+            return false;
+        }
+
+        if ($post && $post->post_type === 'product') {
+            $show = get_post_meta($post->ID, '_amaspace_customizer_show_iframe', true);
+            if ($show === '1') {
+                return true;
+            }
+        }
+
+        if ($post && has_shortcode($post->post_content, 'amaspace_customizer_iframe')) {
+            return true;
+        }
+
+        return false;
     }
 
     /**
