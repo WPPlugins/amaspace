@@ -3,18 +3,13 @@
 <?php
 wp_register_script(
     'template-ama-iframe',
-    plugins_url('../assets/js/template_script.js', __FILE__), // путь от текущего файла к assets
+    $js_file,
     array(),
     '1.0.4',
     true
 );
 
-wp_localize_script('template-ama-iframe', 'AMA_CUSTOMIZER', array(
-    'productId' => isset($product_id) ? $product_id : null,
-    'currency'  => get_woocommerce_currency(),
-    'siteUrl'   => get_site_url(),
-    'ajaxUrl'   => admin_url('admin-ajax.php'),
-));
+wp_localize_script('template-ama-iframe', 'AMA_CUSTOMIZER', $params_ama);
 
 wp_enqueue_script('template-ama-iframe');
 ?>
