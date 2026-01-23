@@ -124,4 +124,32 @@ class AmaspaceApi
             )
         ));
     }
+
+    public function amaspace_get_wp_product_id($product_id, $token)
+    {
+        $url = 'https://integration.amaspace.co/main-api/integration-product';
+        $data = array(
+            'product_id' => $product_id,
+            'token' => $token
+        );
+        $response = wp_remote_post($url, array(
+            'body' => json_encode($data),
+            'headers' => array(
+                'Content-Type' => 'application/json'
+            )
+        ));
+
+        if (is_wp_error($response)) {
+            return false;
+        }
+
+        $body = wp_remote_retrieve_body($response);
+        $data = json_decode($body, true);
+
+        if (empty($data['integration_product_id'])) {
+            return false;
+        }
+
+        return $data['integration_product_id'];
+    }
 }
