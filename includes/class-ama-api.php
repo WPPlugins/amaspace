@@ -152,4 +152,23 @@ class AmaspaceApi
 
         return $data['integration_product_id'];
     }
+
+    public function amaspace_get_ama_product_id($product_id, $token)
+    {
+        $url = 'https://integration.amaspace.co/main-api/product/' . $product_id;
+        $response = wp_remote_get($url);
+
+        if (is_wp_error($response)) {
+            return false;
+        }
+
+        $body = wp_remote_retrieve_body($response);
+        $data = json_decode($body, true);
+
+        if (empty($data['product_id'])) {
+            return false;
+        }
+
+        return $data['product_id'];
+    }
 }
