@@ -162,6 +162,7 @@ class Amaspace_Ajax_Handler
             'image' => isset($post_data['image']) ? sanitize_text_field($post_data['image']) : '',
             'wp_product_parrent_id' => isset($post_data['wp_product_parrent_id']) ? intval($post_data['wp_product_parrent_id']) : null,
             'wp_config' => isset($post_data['wp_config']) ? wp_kses_post($post_data['wp_config']) : '',
+            'wp_config_description' => isset($post_data['wp_config_description']) ? wp_kses_post($post_data['wp_config_description']) : '',
             'ama_product_id' => isset($post_data['ama_product_id']) ? intval($post_data['ama_product_id']) : null,
         );
     }

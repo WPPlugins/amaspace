@@ -117,6 +117,7 @@ class AmaspaceProduct
             'product_id' => "" . $data['ama_product_id'],
             'token' => $token,
             'configurator_data' => !empty($data['wp_config']) ? $data['wp_config'] : "",
+            'configurator_description' => !empty($data['wp_config_description']) ? $data['wp_config_description'] : "",
         ];
         $precompose = $this->ama_api->amaspace_create_precompose($precompose_data);
         $precompose_id = null;
@@ -223,6 +224,8 @@ class AmaspaceProduct
 
         $this->ama_api->amaspace_create_integration_product($product_id, $precompose_id, $token);
 
+        do_action('amaspace_product_created', $product_id);
+
         return $product_id;
     }
 
@@ -312,6 +315,7 @@ class AmaspaceProduct
             'product_id' => "" . $data['ama_product_id'],
             'token' => $token,
             'configurator_data' => !empty($data['wp_config']) ? $data['wp_config'] : "",
+            'configurator_description' => !empty($data['wp_config_description']) ? $data['wp_config_description'] : "",
         ];
         $precompose_id = $this->ama_api->amaspace_create_precompose($precompose_data);
         if ($precompose_id) {

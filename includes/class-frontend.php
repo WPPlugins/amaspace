@@ -35,7 +35,8 @@ class Amaspace_Customizer_Frontend
         // Add WooCommerce specific hooks
         add_filter('woocommerce_product_get_price', array($this, 'custom_price_display'), 10, 2);
         add_action('woocommerce_before_single_product', array($this, 'custom_product_modifications'));
-        add_action('woocommerce_after_single_product_summary', array($this, 'show_amaspace_iframe_block'), 20);
+        // Используем woocommerce_after_single_product - стандартный хук, который вызывается в любом шаблоне
+        add_action('woocommerce_after_single_product', array($this, 'show_amaspace_iframe_block'), 20);
 
         // Add assets - проверяем контент и подключаем скрипты
         add_action('wp_enqueue_scripts', array($this, 'enqueue_scripts'));
