@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Plugin Name: Amaspace
- * Description: Custom WordPress plugin for AMA project
- * Version: 1.0.7
+ * Plugin Name: Amaspace 3D Product Configurator
+ * Description: 3D product configurator for WooCommerce. Customers customize a product in real time and add it to the cart.
+ * Version: 1.0.8
  * Author: Amaspace Team
  * Author URI: https://amaspace.co
  * Text Domain: amaspace
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('AMASPACE_CUSTOMIZER_VERSION', '1.0.2');
+define('AMASPACE_CUSTOMIZER_VERSION', '1.0.8');
 define('AMASPACE_CUSTOMIZER_FILE', __FILE__);
 define('AMASPACE_CUSTOMIZER_PATH', plugin_dir_path(__FILE__));
 define('AMASPACE_CUSTOMIZER_URL', plugin_dir_url(__FILE__));
