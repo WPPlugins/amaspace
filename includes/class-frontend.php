@@ -114,11 +114,22 @@ class Amaspace_Customizer_Frontend
             return;
         }
         $show = get_post_meta($post->ID, '_amaspace_customizer_show_iframe', true);
+        if ($show !== '1') {
+            return;
+        }
         $ama_product_id = $this->ama_api->amaspace_get_ama_product_id($post->ID, $ama_key);
-        if ($show === '1' && $ama_product_id) {
+        if ($ama_product_id) {
             $template = AMASPACE_CUSTOMIZER_PATH . 'templates/template-ama-iframe.php';
             if (file_exists($template)) {
                 $iframe_url  = "https://app.amaspace.co/iframe/" . $ama_key . "?productID=" . $ama_product_id . "&selectedProductID=" . $ama_product_id;
+                // The script that tells the configurator where this store is and adds the build to the cart.
+                $js_file = AMASPACE_CUSTOMIZER_URL . 'assets/js/template_script.js';
+                $params_ama = [
+                    'productId' => $post->ID,
+                    'currency'  => get_woocommerce_currency(),
+                    'siteUrl'   => get_site_url(),
+                    'ajaxUrl'   => admin_url('admin-ajax.php'),
+                ];
                 include $template;
             }
         }

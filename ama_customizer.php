@@ -2,8 +2,8 @@
 
 /**
  * Plugin Name: Amaspace 3D Product Configurator
- * Description: 3D product configurator for WooCommerce. Customers customize a product in real time and add it to the cart.
- * Version: 1.0.8
+ * Description: 3D product configurator with AR for WooCommerce. Shoppers build the product in 3D, see the price and add it to the cart.
+ * Version: 1.0.9
  * Author: Amaspace Team
  * Author URI: https://amaspace.co
  * Text Domain: amaspace
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('AMASPACE_CUSTOMIZER_VERSION', '1.0.8');
+define('AMASPACE_CUSTOMIZER_VERSION', '1.0.9');
 define('AMASPACE_CUSTOMIZER_FILE', __FILE__);
 define('AMASPACE_CUSTOMIZER_PATH', plugin_dir_path(__FILE__));
 define('AMASPACE_CUSTOMIZER_URL', plugin_dir_url(__FILE__));
@@ -40,7 +40,7 @@ function amaspace_customizer_woocommerce_notice()
 {
 ?>
     <div class="error">
-        <p><?php echo 'AMA Customizer requires WooCommerce to be installed and activated!'; ?></p>
+        <p><?php echo 'Amaspace 3D Product Configurator requires WooCommerce to be installed and activated.'; ?></p>
     </div>
 <?php
 }
@@ -51,7 +51,7 @@ function amaspace_customizer_activate()
 {
     if (!amaspace_customizer_check_woocommerce()) {
         deactivate_plugins(plugin_basename(__FILE__));
-        wp_die('AMA Customizer requires WooCommerce to be installed and activated!');
+        wp_die('Amaspace 3D Product Configurator requires WooCommerce to be installed and activated.');
     }
 }
 

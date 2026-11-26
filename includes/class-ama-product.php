@@ -22,7 +22,8 @@ class AmaspaceProduct
      */
     private function init_hooks()
     {
-        add_action('init', array($this, 'amaspace_create_category'));
+        // After WooCommerce defines $wpdb->wc_category_lookup on init (priority 10).
+        add_action('init', array($this, 'amaspace_create_category'), 20);
         add_action('pre_get_posts', array($this, 'amaspace_exclude_hidden_category_products_from_query'));
         add_action('woocommerce_new_order', array($this, 'handle_new_order'), 10, 1);
     }

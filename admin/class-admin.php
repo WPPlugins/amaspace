@@ -30,8 +30,8 @@ class Amaspace_Customizer_Admin
     public function add_admin_menu()
     {
         add_menu_page(
-            'AMA Customizer',
-            'AMA Customizer',
+            'Amaspace',
+            'Amaspace',
             'manage_options',
             'amaspace-customizer-settings',
             array($this, 'render_settings_page'),
@@ -54,12 +54,12 @@ class Amaspace_Customizer_Admin
         $value = esc_attr(get_option('amaspace_key_customizer', ''));
 ?>
         <div class="wrap">
-            <h1>AMA Customizer Settings</h1>
+            <h1>Amaspace settings</h1>
             <form method="post">
                 <?php wp_nonce_field('amaspace_customizer_save_key'); ?>
                 <table class="form-table">
                     <tr>
-                        <th scope="row"><label for="amaspace_key_customizer">Ama Secret Key</label></th>
+                        <th scope="row"><label for="amaspace_key_customizer">Secret API Key</label></th>
                         <td><input name="amaspace_key_customizer" id="amaspace_key_customizer" type="text" value="<?php echo esc_html($value); ?>" class="regular-text" /></td>
                     </tr>
                 </table>

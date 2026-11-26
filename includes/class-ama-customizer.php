@@ -89,7 +89,7 @@ class Amaspace_Customizer
         // Check if WooCommerce is active
         if (!in_array('woocommerce/woocommerce.php', apply_filters('active_plugins', get_option('active_plugins')))) {
             deactivate_plugins(plugin_basename(AMASPACE_CUSTOMIZER_FILE));
-            wp_die('AMA Customizer requires WooCommerce to be installed and activated!');
+            wp_die('Amaspace 3D Product Configurator requires WooCommerce to be installed and activated.');
         }
     }
 
